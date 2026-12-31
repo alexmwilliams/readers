@@ -1,0 +1,110 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "label": "DRA 1",
+      "available": false
+    },
+    {
+      "level": 2,
+      "label": "DRA 2",
+      "available": false
+    },
+    {
+      "level": 3,
+      "label": "DRA 3",
+      "available": false
+    },
+    {
+      "level": 4,
+      "label": "DRA 4",
+      "available": true
+    },
+    {
+      "level": 5,
+      "label": "DRA 5/6",
+      "available": false
+    },
+    {
+      "level": 7,
+      "label": "DRA 7/8",
+      "available": false
+    }
+  ],
+  "stories": [
+    {
+      "id": "moon-and-butter",
+      "title": "Moon and Butter",
+      "draLevel": 4,
+      "focusSounds": [
+        "sh",
+        "ch",
+        "th",
+        "ng",
+        "ck"
+      ],
+      "trickyWords": [
+        "the",
+        "to",
+        "was",
+        "said",
+        "they"
+      ],
+      "coverImage": "assets/moon-and-butter/spread-4-panel.png",
+      "pages": [
+        {
+          "pageNumber": 1,
+          "panelLabel": "Panel 1",
+          "image": "assets/moon-and-butter/panel-1.png",
+          "fallbackCrop": {
+            "x": "0%",
+            "y": "0%"
+          },
+          "lines": [
+            "Moon and Butter sat on the deck.",
+            "They were two magpies in the sun."
+          ]
+        },
+        {
+          "pageNumber": 2,
+          "panelLabel": "Panel 2",
+          "image": "assets/moon-and-butter/panel-2.png",
+          "fallbackCrop": {
+            "x": "100%",
+            "y": "0%"
+          },
+          "lines": [
+            "Chirp! Chirp! sang Moon.",
+            "Butter did a hop to check the grass."
+          ]
+        },
+        {
+          "pageNumber": 3,
+          "panelLabel": "Panel 3",
+          "image": "assets/moon-and-butter/panel-3.png",
+          "fallbackCrop": {
+            "x": "0%",
+            "y": "100%"
+          },
+          "lines": [
+            "They saw a big tin on the path.",
+            "\"Do not rush, Butter,\" said Moon."
+          ]
+        },
+        {
+          "pageNumber": 4,
+          "panelLabel": "Panel 4",
+          "image": "assets/moon-and-butter/panel-4.png",
+          "fallbackCrop": {
+            "x": "100%",
+            "y": "100%"
+          },
+          "lines": [
+            "Butter gave a tap and went clink!",
+            "Then they flew up to rest in the gum tree."
+          ]
+        }
+      ]
+    }
+  ]
+}

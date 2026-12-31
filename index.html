@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Moon & Butter" />
+  <title>Moon and Butter — Decodable Reader Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f2ea;
+      --card: #fffdf9;
+      --ink: #22201d;
+      --muted: #676056;
+      --border: #e3dacb;
+      --tap-bg: #fde68a;
+      --tap-ring: #d97706;
+      --flag-bg: #99f6e4;
+      --flag-border: #0f766e;
+      --accent: #1f4e5f;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    .book-stage {
+      width: min(920px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(34, 32, 29, 0.08);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      touch-action: pan-y;
+    }
+
+    .cover-view, .page-view {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .cover-view, .page-view { grid-template-columns: 1fr; }
+    }
+
+    .art-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ece5d8;
+      border: 1px solid var(--border);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .art-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .art-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background-size: 200% 200%;
+      background-repeat: no-repeat;
+    }
+
+    .art-frame.use-fallback img { display: none; }
+    .art-frame.use-fallback .art-fallback { display: block; }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1ece1;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sentence-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .line {
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      line-height: 1.65;
+      letter-spacing: 0.01em;
+    }
+
+    .word {
+      display: inline-block;
+      padding: 4px 8px;
+      margin: 2px;
+      border-radius: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .word.flagged {
+      background: var(--flag-bg);
+      box-shadow: inset 0 -2px 0 var(--flag-border);
+    }
+
+    .word.active-tap {
+      background: var(--tap-bg);
+      box-shadow: 0 0 0 2px var(--tap-ring);
+    }
+
+    .word.holding {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 2px var(--flag-border);
+    }
+
+    .legend {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .nav-bar {
+      width: min(920px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #cfc5b4;
+      border: none;
+      padding: 0;
+    }
+
+    .dot.active { background: var(--accent); transform: scale(1.2); }
+
+    .notice {
+      background: #fff3cd;
+      border: 1px solid #f0d78c;
+      color: #5c4608;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>📖 Decodable Reader Prototype</span>
+    </div>
+    <div class="controls">
+      <label for="levelSelect" class="pill">Level</label>
+      <select id="levelSelect" aria-label="DRA Level"></select>
+      <button id="clearFlagsBtn" type="button">Clear parent flags</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="levelNotice" class="notice"></div>
+
+    <section class="book-stage" id="bookStage">
+      <div id="viewContainer"></div>
+    </section>
+
+    <div class="nav-bar">
+      <button id="prevBtn" type="button">← Previous</button>
+      <div class="dots" id="dots"></div>
+      <button id="nextBtn" type="button" class="primary">Next →</button>
+    </div>
+  </main>
+
+  <script>
+    const LONG_PRESS_MS = 500;
+
+    let bookData = null;
+    let currentStory = null;
+    let pageIndex = 0; // 0 = cover, 1..N = pages
+    let activeTapKey = null; // normalized word key for single-word placeholder highlight
+    let flaggedWords = new Set(); // parent long-press book-wide flags
+    let suppressNextClick = false;
+
+    const normalizeWord = (raw) => raw.toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/gi, "");
+
+    async function init() {
+      const res = await fetch("stories.json");
+      bookData = await res.json();
+
+      const levelSelect = document.getElementById("levelSelect");
+      bookData.levels.forEach((lvl) => {
+        const opt = document.createElement("option");
+        opt.value = String(lvl.level);
+        opt.textContent = lvl.available ? `${lvl.label} (Ready)` : `${lvl.label} (Coming soon)`;
+        if (lvl.level === 4) opt.selected = true;
+        levelSelect.appendChild(opt);
+      });
+
+      levelSelect.addEventListener("change", (e) => {
+        const lvl = Number(e.target.value);
+        const notice = document.getElementById("levelNotice");
+        const match = bookData.stories.find((s) => s.draLevel === lvl);
+        if (match) {
+          currentStory = match;
+          pageIndex = 0;
+          notice.style.display = "none";
+          render();
+        } else {
+          notice.textContent = `DRA Level ${lvl} isn't in stories.json yet. Staying on DRA Level 4 (Moon and Butter) — add a new story object to stories.json to unlock it.`;
+          notice.style.display = "block";
+          e.target.value = "4";
+        }
+      });
+
+      document.getElementById("clearFlagsBtn").addEventListener("click", () => {
+        flaggedWords.clear();
+        render();
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        if (pageIndex > 0) { pageIndex--; render(); }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        const total = 1 + currentStory.pages.length;
+        if (pageIndex < total - 1) { pageIndex++; render(); }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const total = 1 + currentStory.pages.length;
+        if (e.key === "ArrowRight" && pageIndex < total - 1) { pageIndex++; render(); }
+        if (e.key === "ArrowLeft" && pageIndex > 0) { pageIndex--; render(); }
+      });
+
+      let touchStartX = null;
+      const stage = document.getElementById("bookStage");
+      stage.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        if (touchStartX === null || e.changedTouches.length === 0) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        const total = 1 + currentStory.pages.length;
+        if (Math.abs(dx) > 60) {
+          if (dx < 0 && pageIndex < total - 1) { pageIndex++; render(); }
+          if (dx > 0 && pageIndex > 0) { pageIndex--; render(); }
+        }
+      }, { passive: true });
+
+      currentStory = bookData.stories[0];
+      render();
+    }
+
+    function attachWordEvents(el, key) {
+      let timer = null;
+
+      const clearTimer = () => {
+        if (timer) { clearTimeout(timer); timer = null; }
+        el.classList.remove("holding");
+      };
+
+      el.addEventListener("pointerdown", () => {
+        clearTimer();
+        timer = setTimeout(() => {
+          suppressNextClick = true;
+          if (flaggedWords.has(key)) flaggedWords.delete(key);
+          else flaggedWords.add(key);
+          render();
+        }, LONG_PRESS_MS);
+        el.classList.add("holding");
+      });
+
+      el.addEventListener("pointerup", clearTimer);
+      el.addEventListener("pointerleave", clearTimer);
+      el.addEventListener("pointercancel", clearTimer);
+
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        activeTapKey = activeTapKey === key ? null : key;
+        render();
+      });
+    }
+
+    function buildImageFrame(src, alt, fallbackCrop) {
+      const frame = document.createElement("div");
+      frame.className = "art-frame";
+
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = alt;
+
+      const fallback = document.createElement("div");
+      fallback.className = "art-fallback";
+      if (fallbackCrop) {
+        fallback.style.backgroundImage = `url('${currentStory.coverImage}')`;
+        fallback.style.backgroundPosition = `${fallbackCrop.x} ${fallbackCrop.y}`;
+      }
+
+      img.addEventListener("error", () => frame.classList.add("use-fallback"));
+      frame.appendChild(img);
+      frame.appendChild(fallback);
+      return frame;
+    }
+
+    function render() {
+      const container = document.getElementById("viewContainer");
+      container.innerHTML = "";
+
+      if (pageIndex === 0) {
+        const wrap = document.createElement("div");
+        wrap.className = "cover-view";
+        wrap.appendChild(buildImageFrame(currentStory.coverImage, `${currentStory.title} cover`, null));
+
+        const info = document.createElement("div");
+        info.className = "sentence-box";
+        info.innerHTML = `
+          <div class="pill">DRA Level ${currentStory.draLevel}</div>
+          <h1 style="margin:0; font-size:2.2rem;">${currentStory.title}</h1>
+          <p style="margin:0; color:var(--muted);">
+            <strong>Focus sounds:</strong> ${currentStory.focusSounds.join(", ")}<br/>
+            <strong>Tricky words:</strong> ${currentStory.trickyWords.join(", ")}
+          </p>
+          <div class="legend">
+            <span><span class="word active-tap">Tap</span> move/clear placeholder</span>
+            <span><span class="word flagged">Hold 0.5s</span> flag word book-wide</span>
+          </div>
+        `;
+        wrap.appendChild(info);
+        container.appendChild(wrap);
+      } else {
+        const page = currentStory.pages[pageIndex - 1];
+        const wrap = document.createElement("div");
+        wrap.className = "page-view";
+        wrap.appendChild(buildImageFrame(page.image, `${currentStory.title} ${page.panelLabel}`, page.fallbackCrop));
+
+        const textCol = document.createElement("div");
+        textCol.className = "sentence-box";
+
+        const badge = document.createElement("div");
+        badge.className = "pill";
+        badge.textContent = `${page.panelLabel} • Page ${page.pageNumber} of ${currentStory.pages.length}`;
+        textCol.appendChild(badge);
+
+        page.lines.forEach((lineText) => {
+          const lineEl = document.createElement("div");
+          lineEl.className = "line";
+          lineText.split(" ").forEach((token) => {
+            const key = normalizeWord(token);
+            const span = document.createElement("span");
+            span.className = "word";
+            span.textContent = token;
+            if (key && flaggedWords.has(key)) span.classList.add("flagged");
+            if (key && activeTapKey === key) span.classList.add("active-tap");
+            if (key) attachWordEvents(span, key);
+            lineEl.appendChild(span);
+            lineEl.appendChild(document.createTextNode(" "));
+          });
+          textCol.appendChild(lineEl);
+        });
+
+        wrap.appendChild(textCol);
+        container.appendChild(wrap);
+      }
+
+      const total = 1 + currentStory.pages.length;
+      document.getElementById("prevBtn").disabled = pageIndex === 0;
+      document.getElementById("nextBtn").disabled = pageIndex === total - 1;
+
+      const dots = document.getElementById("dots");
+      dots.innerHTML = "";
+      for (let i = 0; i < total; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `dot ${i === pageIndex ? "active" : ""}`;
+        btn.setAttribute("aria-label", i === 0 ? "Cover" : `Page ${i}`);
+        btn.addEventListener("click", () => { pageIndex = i; render(); });
+        dots.appendChild(btn);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
