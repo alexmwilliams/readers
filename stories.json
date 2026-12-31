@@ -50,12 +50,12 @@
         "said",
         "they"
       ],
-      "coverImage": "assets/moon-and-butter/spread-4-panel.png",
+      "coverImage": "spread-4-panel.png",
       "pages": [
         {
           "pageNumber": 1,
           "panelLabel": "Panel 1",
-          "image": "assets/moon-and-butter/panel-1.png",
+          "image": "panel-1.png",
           "fallbackCrop": {
             "x": "0%",
             "y": "0%"
@@ -68,7 +68,7 @@
         {
           "pageNumber": 2,
           "panelLabel": "Panel 2",
-          "image": "assets/moon-and-butter/panel-2.png",
+          "image": "panel-2.png",
           "fallbackCrop": {
             "x": "100%",
             "y": "0%"
@@ -81,7 +81,7 @@
         {
           "pageNumber": 3,
           "panelLabel": "Panel 3",
-          "image": "assets/moon-and-butter/panel-3.png",
+          "image": "panel-3.png",
           "fallbackCrop": {
             "x": "0%",
             "y": "100%"
@@ -94,7 +94,7 @@
         {
           "pageNumber": 4,
           "panelLabel": "Panel 4",
-          "image": "assets/moon-and-butter/panel-4.png",
+          "image": "panel-4.png",
           "fallbackCrop": {
             "x": "100%",
             "y": "100%"
